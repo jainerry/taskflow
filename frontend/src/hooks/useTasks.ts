@@ -72,7 +72,8 @@ export function useTasks() {
     const addTask = async (
         title: string,
         priority: TaskPriority = 'medium',
-        dueDate: string | null = null
+        dueDate: string | null = null,
+        description: string | null = null
     ): Promise<boolean> => {
         if (!title.trim() || saving || loading) {
             return false
@@ -84,6 +85,7 @@ export function useTasks() {
 
             const newTask = await taskService.create({
                 title: title.trim(),
+                description: description?.trim() || null,
                 priority,
                 completed: false,
                 due_date: dueDate,

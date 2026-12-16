@@ -11,6 +11,8 @@ import {
 import PriorityBadge from './PriorityBadge'
 import PrioritySelect from './PrioritySelect'
 import DeadlineBadge from './DeadlineBadge'
+import DescriptionField from './DescriptionField'
+import TaskDescription from './TaskDescription'
 
 import type {
     Task,
@@ -46,14 +48,17 @@ function TaskItem({
     const [editPriority, setEditPriority] =
         useState<TaskPriority>(task.priority)
     
-    const [editDueDate, setEditDueDate] = useState(
-        task.due_date ?? ''
-    )
+    const [editDueDate, setEditDueDate] = 
+    useState(task.due_date ?? '')
+
+    const [editDescription, setEditDescription] =
+    useState(task.description ?? '')
 
     const startEditing = () => {
         setEditTitle(task.title)
         setEditPriority(task.priority)
         setEditDueDate(task.due_date ?? '')
+        setEditDescription(task.description ?? '')
         setIsEditing(true)
     }
 
@@ -61,6 +66,7 @@ function TaskItem({
         setEditTitle(task.title)
         setEditPriority(task.priority)
         setEditDueDate(task.due_date ?? '')
+        setEditDescription(task.description ?? '')
         setIsEditing(false)
     }
 
@@ -89,6 +95,13 @@ function TaskItem({
             payload.due_date = normalizedDueDate
         }
 
+        const normalizedDescription =
+            editDescription.trim() || null
+
+        if (normalizedDescription !== task.description) {
+            payload.description = normalizedDescription
+        }
+
         if (Object.keys(payload).length === 0) {
             setIsEditing(false)
             return
@@ -106,7 +119,7 @@ function TaskItem({
 
     return (
         <div className="
-            flex items-center gap-3
+            flex items-start gap-3
             rounded-lg border border-slate-200
             p-4 transition hover:border-indigo-300
         ">
@@ -140,6 +153,14 @@ function TaskItem({
                             sm:flex-1
                         "
                     />
+
+                    <div className="w-full basis-full">
+                        <DescriptionField
+                            value={editDescription}
+                            onChange={setEditDescription}
+                            label="Edit task description"
+                        />
+                    </div>
 
                     <PrioritySelect
                         value={editPriority}
@@ -224,6 +245,11 @@ function TaskItem({
 
                         <DeadlineBadge
                             dueDate={task.due_date}
+                            completed={task.completed}
+                        />
+
+                        <TaskDescription
+                            description={task.description}
                             completed={task.completed}
                         />
 
