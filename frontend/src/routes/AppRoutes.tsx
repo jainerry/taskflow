@@ -6,6 +6,9 @@ import {
 
 import { useAuth } from '../hooks/useAuth'
 
+import ProtectedRoute from './ProtectedRoute'
+import GuestRoute from './GuestRoute'
+
 import Login from '../pages/Login'
 import Register from '../pages/Register'
 import Dashboard from '../pages/Dashboard'
@@ -15,6 +18,7 @@ function AppRoutes() {
 
     return (
         <Routes>
+            {/* Default route */}
             <Route
                 path="/"
                 element={
@@ -29,33 +33,28 @@ function AppRoutes() {
                 }
             />
 
-            <Route
-                path="/login"
-                element={
-                    isAuthenticated
-                        ? <Navigate to="/dashboard" replace />
-                        : <Login />
-                }
-            />
+            {/* Guest-only routes */}
+            <Route element={<GuestRoute />}>
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
 
-            <Route
-                path="/register"
-                element={
-                    isAuthenticated
-                        ? <Navigate to="/dashboard" replace />
-                        : <Register />
-                }
-            />
+                <Route
+                    path="/register"
+                    element={<Register />}
+                />
+            </Route>
 
-            <Route
-                path="/dashboard"
-                element={
-                    isAuthenticated
-                        ? <Dashboard />
-                        : <Navigate to="/login" replace />
-                }
-            />
+            {/* Authenticated routes */}
+            <Route element={<ProtectedRoute />}>
+                <Route
+                    path="/dashboard"
+                    element={<Dashboard />}
+                />
+            </Route>
 
+            {/* Unknown routes */}
             <Route
                 path="*"
                 element={<Navigate to="/" replace />}
