@@ -71,7 +71,8 @@ export function useTasks() {
 
     const addTask = async (
         title: string,
-        priority: TaskPriority = 'medium'
+        priority: TaskPriority = 'medium',
+        dueDate: string | null = null
     ): Promise<boolean> => {
         if (!title.trim() || saving || loading) {
             return false
@@ -85,6 +86,7 @@ export function useTasks() {
                 title: title.trim(),
                 priority,
                 completed: false,
+                due_date: dueDate,
             })
 
             setTasks(previousTasks => [

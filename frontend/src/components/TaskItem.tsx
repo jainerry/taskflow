@@ -10,6 +10,7 @@ import {
 
 import PriorityBadge from './PriorityBadge'
 import PrioritySelect from './PrioritySelect'
+import DeadlineBadge from './DeadlineBadge'
 
 import type {
     Task,
@@ -44,16 +45,22 @@ function TaskItem({
 
     const [editPriority, setEditPriority] =
         useState<TaskPriority>(task.priority)
+    
+    const [editDueDate, setEditDueDate] = useState(
+        task.due_date ?? ''
+    )
 
     const startEditing = () => {
         setEditTitle(task.title)
         setEditPriority(task.priority)
+        setEditDueDate(task.due_date ?? '')
         setIsEditing(true)
     }
 
     const cancelEditing = () => {
         setEditTitle(task.title)
         setEditPriority(task.priority)
+        setEditDueDate(task.due_date ?? '')
         setIsEditing(false)
     }
 
@@ -74,6 +81,12 @@ function TaskItem({
 
         if (editPriority !== task.priority) {
             payload.priority = editPriority
+        }
+
+        const normalizedDueDate = editDueDate || null
+
+        if (normalizedDueDate !== task.due_date) {
+            payload.due_date = normalizedDueDate
         }
 
         if (Object.keys(payload).length === 0) {
@@ -132,6 +145,21 @@ function TaskItem({
                         value={editPriority}
                         onChange={setEditPriority}
                         label="Edit task priority"
+                    />
+
+                    <input
+                        type="date"
+                        value={editDueDate}
+                        onChange={event =>
+                            setEditDueDate(event.target.value)
+                        }
+                        aria-label="Edit task due date"
+                        className="
+                            min-w-0 rounded-lg border
+                            border-slate-300 px-3 py-3
+                            text-sm text-slate-700 outline-none
+                            focus:border-indigo-500
+                        "
                     />
 
                     <button
@@ -193,6 +221,12 @@ function TaskItem({
                         <PriorityBadge
                             priority={task.priority}
                         />
+
+                        <DeadlineBadge
+                            dueDate={task.due_date}
+                            completed={task.completed}
+                        />
+
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1">
