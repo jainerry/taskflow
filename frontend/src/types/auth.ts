@@ -40,3 +40,27 @@ export interface ApiErrorResponse {
     message: string
     errors?: ValidationErrors
 }
+
+export interface AuthContextType {
+    user: User | null
+
+    loading: boolean
+
+    isAuthenticated: boolean
+
+    error: string | null
+
+    login: (
+        payload: LoginPayload
+    ) => Promise<User>
+
+    register: (
+        payload: RegisterPayload
+    ) => Promise<User>
+
+    logout: () => Promise<void>
+
+    refreshUser: () => Promise<void>
+
+    clearError: () => void
+}
