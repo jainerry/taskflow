@@ -3,8 +3,8 @@ import type { Task } from '../types/task'
 
 interface TaskItemProps {
     task: Task
-    onToggle: (id: string) => void
-    onDelete: (id: string) => void
+    onToggle: (id: number) => void
+    onDelete: (id: number) => void
 }
 
 function TaskItem({

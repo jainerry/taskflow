@@ -3,8 +3,8 @@ import TaskItem from './TaskItem'
 
 interface TaskListProps {
     tasks: Task[]
-    onToggle: (id: string) => void
-    onDelete: (id: string) => void
+    onToggle: (id: number) => void
+    onDelete: (id: number) => void
 }
 
 function TaskList({

@@ -1,4 +1,8 @@
-import { ListTodo } from 'lucide-react'
+import {
+    ListTodo,
+    LoaderCircle,
+    AlertCircle,
+} from 'lucide-react'
 
 import TaskForm from '../components/TaskForm'
 import TaskList from '../components/TaskList'
@@ -9,6 +13,9 @@ import { useTasks } from '../hooks/useTasks'
 function Dashboard() {
     const {
         tasks,
+        loading,
+        saving,
+        error,
         addTask,
         toggleTask,
         deleteTask,
@@ -38,23 +45,74 @@ function Dashboard() {
                     </div>
                 </div>
 
-                <TaskStats
-                    total={totalTasks}
-                    pending={pendingTasks}
-                    completed={completedTasks}
-                />
+                {error && (
+                    <div
+                        role="alert"
+                        className="mb-6 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700"
+                    >
+                        <AlertCircle size={20} />
 
-                <div className="rounded-xl bg-white p-6 shadow-sm">
-                    <TaskForm
-                        onAddTask={addTask}
-                    />
+                        <span>{error}</span>
 
-                    <TaskList
-                        tasks={tasks}
-                        onToggle={toggleTask}
-                        onDelete={deleteTask}
-                    />
-                </div>
+                        <button
+                            type="button"
+                            onClick={() => window.location.reload()}
+                            className="ml-auto underline"
+                        >
+                            Reload
+                        </button>
+                    </div>
+                )}
+
+                {loading ? (
+                    <div className="flex items-center justify-center gap-3 py-16 text-indigo-600">
+                        <LoaderCircle
+                            size={24}
+                            className="animate-spin"
+                        />
+
+                        Loading tasks...
+                    </div>
+                ) : (
+                    <>
+                        <TaskStats
+                            total={totalTasks}
+                            pending={pendingTasks}
+                            completed={completedTasks}
+                        />
+
+                        <div className="rounded-xl bg-white p-6 shadow-sm">
+
+                            <TaskForm
+                                onAddTask={addTask}
+                                saving={saving}
+                            />
+
+                            {saving && (
+                                <p
+                                    role="status"
+                                    className="mb-4 flex items-center gap-2 text-sm text-indigo-600"
+                                >
+                                    <LoaderCircle
+                                        size={16}
+                                        className="animate-spin"
+                                    />
+
+                                    Saving changes...
+                                </p>
+                            )}
+
+                            <fieldset disabled={saving}>
+                                <TaskList
+                                    tasks={tasks}
+                                    onToggle={toggleTask}
+                                    onDelete={deleteTask}
+                                />
+                            </fieldset>
+
+                        </div>
+                    </>
+                )}
 
             </div>
         </main>
