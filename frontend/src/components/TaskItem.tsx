@@ -8,15 +8,22 @@ import {
     X,
 } from 'lucide-react'
 
+import PriorityBadge from './PriorityBadge'
+import PrioritySelect from './PrioritySelect'
+
 import type {
     Task,
+    TaskPriority,
     UpdateTaskPayload,
 } from '../types/task'
 
 interface TaskItemProps {
     task: Task
+
     onToggle: (id: number) => void
+
     onDelete: (id: number) => void
+
     onUpdate: (
         id: number,
         payload: UpdateTaskPayload
@@ -29,19 +36,24 @@ function TaskItem({
     onDelete,
     onUpdate,
 }: TaskItemProps) {
-    const [isEditing, setIsEditing] = useState(false)
+    const [isEditing, setIsEditing] =
+        useState(false)
 
-    const [editTitle, setEditTitle] = useState(
-        task.title
-    )
+    const [editTitle, setEditTitle] =
+        useState(task.title)
+
+    const [editPriority, setEditPriority] =
+        useState<TaskPriority>(task.priority)
 
     const startEditing = () => {
         setEditTitle(task.title)
+        setEditPriority(task.priority)
         setIsEditing(true)
     }
 
     const cancelEditing = () => {
         setEditTitle(task.title)
+        setEditPriority(task.priority)
         setIsEditing(false)
     }
 
@@ -54,14 +66,25 @@ function TaskItem({
 
         if (!trimmedTitle) return
 
-        if (trimmedTitle === task.title) {
+        const payload: UpdateTaskPayload = {}
+
+        if (trimmedTitle !== task.title) {
+            payload.title = trimmedTitle
+        }
+
+        if (editPriority !== task.priority) {
+            payload.priority = editPriority
+        }
+
+        if (Object.keys(payload).length === 0) {
             setIsEditing(false)
             return
         }
 
-        const success = await onUpdate(task.id, {
-            title: trimmedTitle,
-        })
+        const success = await onUpdate(
+            task.id,
+            payload
+        )
 
         if (success) {
             setIsEditing(false)
@@ -69,12 +92,23 @@ function TaskItem({
     }
 
     return (
-        <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition hover:border-indigo-300">
-
+        <div className="
+            flex items-center gap-3
+            rounded-lg border border-slate-200
+            p-4 transition hover:border-indigo-300
+        ">
             {isEditing ? (
                 <form
                     onSubmit={saveEditing}
-                    className="flex min-w-0 flex-1 items-center gap-2"
+                    onKeyDown={event => {
+                        if (event.key === 'Escape') {
+                            cancelEditing()
+                        }
+                    }}
+                    className="
+                        flex min-w-0 flex-1
+                        flex-wrap items-center gap-2
+                    "
                 >
                     <input
                         type="text"
@@ -82,15 +116,22 @@ function TaskItem({
                         onChange={event =>
                             setEditTitle(event.target.value)
                         }
-                        onKeyDown={event => {
-                            if (event.key === 'Escape') {
-                                cancelEditing()
-                            }
-                        }}
                         maxLength={255}
                         autoFocus
                         aria-label="Edit task title"
-                        className="min-w-0 flex-1 rounded-lg border border-indigo-400 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-200"
+                        className="
+                            min-w-0 basis-full rounded-lg
+                            border border-indigo-400
+                            px-3 py-3 outline-none
+                            focus:ring-2 focus:ring-indigo-200
+                            sm:flex-1
+                        "
+                    />
+
+                    <PrioritySelect
+                        value={editPriority}
+                        onChange={setEditPriority}
+                        label="Edit task priority"
                     />
 
                     <button
@@ -98,7 +139,12 @@ function TaskItem({
                         disabled={!editTitle.trim()}
                         aria-label="Save task"
                         title="Save changes"
-                        className="rounded-lg p-2 text-green-600 hover:bg-green-50 disabled:opacity-40"
+                        className="
+                            rounded-lg p-2
+                            text-green-600
+                            hover:bg-green-50
+                            disabled:opacity-40
+                        "
                     >
                         <Check size={20} />
                     </button>
@@ -108,7 +154,11 @@ function TaskItem({
                         onClick={cancelEditing}
                         aria-label="Cancel editing"
                         title="Cancel"
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                        className="
+                            rounded-lg p-2
+                            text-slate-500
+                            hover:bg-slate-100
+                        "
                     >
                         <X size={20} />
                     </button>
@@ -120,26 +170,43 @@ function TaskItem({
                         checked={task.completed}
                         onChange={() => onToggle(task.id)}
                         aria-label={`Complete ${task.title}`}
-                        className="h-5 w-5 shrink-0 cursor-pointer accent-indigo-600"
+                        className="
+                            h-5 w-5 shrink-0
+                            cursor-pointer accent-indigo-600
+                        "
                     />
 
-                    <span
-                        className={`min-w-0 flex-1 break-words ${
-                            task.completed
-                                ? 'text-slate-400 line-through'
-                                : 'text-slate-700'
-                        }`}
-                    >
-                        {task.title}
-                    </span>
+                    <div className="
+                        flex min-w-0 flex-1
+                        flex-wrap items-center gap-2
+                    ">
+                        <span
+                            className={`min-w-0 break-words ${
+                                task.completed
+                                    ? 'text-slate-400 line-through'
+                                    : 'text-slate-700'
+                            }`}
+                        >
+                            {task.title}
+                        </span>
 
-                    <div className="flex items-center gap-1">
+                        <PriorityBadge
+                            priority={task.priority}
+                        />
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1">
                         <button
                             type="button"
                             onClick={startEditing}
                             aria-label={`Edit ${task.title}`}
                             title="Edit task"
-                            className="rounded-lg p-2 text-indigo-500 hover:bg-indigo-50 hover:text-indigo-700"
+                            className="
+                                rounded-lg p-2
+                                text-indigo-500
+                                hover:bg-indigo-50
+                                hover:text-indigo-700
+                            "
                         >
                             <Pencil size={18} />
                         </button>
@@ -149,7 +216,12 @@ function TaskItem({
                             onClick={() => onDelete(task.id)}
                             aria-label={`Delete ${task.title}`}
                             title="Delete task"
-                            className="rounded-lg p-2 text-red-500 hover:bg-red-50 hover:text-red-700"
+                            className="
+                                rounded-lg p-2
+                                text-red-500
+                                hover:bg-red-50
+                                hover:text-red-700
+                            "
                         >
                             <Trash2 size={18} />
                         </button>

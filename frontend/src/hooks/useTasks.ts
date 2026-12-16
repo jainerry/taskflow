@@ -7,6 +7,7 @@ import type {
     Task,
     ApiError,
     UpdateTaskPayload,
+    TaskPriority,
 } from '../types/task'
 
 function getErrorMessage(error: unknown): string {
@@ -69,7 +70,8 @@ export function useTasks() {
     }, [])
 
     const addTask = async (
-        title: string
+        title: string,
+        priority: TaskPriority = 'medium'
     ): Promise<boolean> => {
         if (!title.trim() || saving || loading) {
             return false
@@ -81,7 +83,7 @@ export function useTasks() {
 
             const newTask = await taskService.create({
                 title: title.trim(),
-                priority: 'medium',
+                priority,
                 completed: false,
             })
 
