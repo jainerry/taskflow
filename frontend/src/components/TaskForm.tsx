@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 
 import PrioritySelect from './PrioritySelect'
+import DescriptionField from './DescriptionField'
 
 import type { TaskPriority } from '../types/task'
 
@@ -14,7 +15,8 @@ interface TaskFormProps {
     onAddTask: (
         title: string,
         priority: TaskPriority,
-        dueDate: string | null
+        dueDate: string | null,
+        description: string | null
     ) => Promise<boolean>
 
     saving: boolean
@@ -31,6 +33,8 @@ function TaskForm({
 
     const [dueDate, setDueDate] = useState('')
 
+    const [description, setDescription] = useState('')
+
     const handleSubmit = async (
         event: FormEvent<HTMLFormElement>
     ) => {
@@ -43,13 +47,15 @@ function TaskForm({
         const success = await onAddTask(
             trimmedTitle,
             priority,
-            dueDate || null
+            dueDate || null,
+            description.trim() || null
         )
 
         if (success) {
             setTitle('')
             setPriority('medium')
             setDueDate('')
+            setDescription('')
         }
     }
 
@@ -75,6 +81,13 @@ function TaskForm({
                     focus:ring-2 focus:ring-indigo-100
                     disabled:bg-slate-100
                 "
+            />
+
+            <DescriptionField
+                value={description}
+                onChange={setDescription}
+                disabled={saving}
+                label="New task description"
             />
 
             <div className="
