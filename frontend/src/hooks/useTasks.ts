@@ -3,7 +3,11 @@ import axios from 'axios'
 
 import { taskService } from '../services/taskService'
 
-import type { Task, ApiError } from '../types/task'
+import type {
+    Task,
+    ApiError,
+    UpdateTaskPayload,
+} from '../types/task'
 
 function getErrorMessage(error: unknown): string {
     if (axios.isAxiosError<ApiError>(error)) {
@@ -96,10 +100,11 @@ export function useTasks() {
         }
     }
 
-    const toggleTask = async (id: number) => {
-        const task = tasks.find(task => task.id === id)
-
-        if (!task || saving) return
+    const updateTask = async (
+        id: number,
+        payload: UpdateTaskPayload
+    ): Promise<boolean> => {
+        if (saving || loading) return false
 
         try {
             setSaving(true)
@@ -107,9 +112,7 @@ export function useTasks() {
 
             const updatedTask = await taskService.update(
                 id,
-                {
-                    completed: !task.completed,
-                }
+                payload
             )
 
             setTasks(previousTasks =>
@@ -119,11 +122,27 @@ export function useTasks() {
                         : task
                 )
             )
+
+            return true
         } catch (error) {
             setError(getErrorMessage(error))
+
+            return false
         } finally {
             setSaving(false)
         }
+    }
+
+    const toggleTask = async (id: number) => {
+        const task = tasks.find(
+            task => task.id === id
+        )
+
+        if (!task) return
+
+        await updateTask(id, {
+            completed: !task.completed,
+        })
     }
 
     const deleteTask = async (id: number) => {
@@ -167,6 +186,7 @@ export function useTasks() {
         saving,
         error,
         addTask,
+        updateTask,
         toggleTask,
         deleteTask,
         totalTasks,
