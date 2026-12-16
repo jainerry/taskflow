@@ -108,7 +108,7 @@ This project demonstrates modern full-stack application development, reusable Re
 
 ## Author
 
-**Jainerry Olediana**
+**Jainerry Dulay**
 
 Full-Stack Web Developer
 
