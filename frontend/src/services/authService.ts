@@ -70,10 +70,22 @@ export const authService = {
      * End the authenticated session.
      */
     async logout(): Promise<void> {
-        await initializeCsrf()
+        try {
+            await initializeCsrf()
 
-        await api.post<LogoutResponse>(
-            '/logout'
-        )
+            await api.post<LogoutResponse>(
+                '/logout'
+            )
+        } catch (error) {
+            if (
+                axios.isAxiosError(error) &&
+                error.response?.status === 401 &&
+                error.config?.url === '/logout'
+            ) {
+                return
+            }
+
+            throw error
+        }
     },
 }

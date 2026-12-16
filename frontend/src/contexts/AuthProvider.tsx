@@ -14,6 +14,8 @@ import { authService } from '../services/authService'
 
 import { getApiErrorMessage } from '../utils/apiError'
 
+import { setupAuthInterceptor } from '../interceptors/authInterceptor'
+
 import type {
     User,
     LoginPayload,
@@ -37,6 +39,17 @@ export function AuthProvider({
     )
 
     const requestId = useRef(0)
+
+    /**
+     * Clear the current authentication state.
+     */
+    const clearSession = useCallback(() => {
+        requestId.current++
+
+        setUser(null)
+        setError(null)
+        setLoading(false)
+    }, [])
 
     /**
      * Retrieve the currently authenticated user.
@@ -75,6 +88,27 @@ export function AuthProvider({
             requestId.current++
         }
     }, [refreshUser])
+
+    /**
+     * Handle authentication failures globally.
+     */
+    useEffect(() => {
+        if (!user) {
+            return
+        }
+
+        const removeInterceptor = setupAuthInterceptor({
+            onUnauthenticated: () => {
+                clearSession()
+            },
+
+            onCsrfExpired: async () => {
+                await refreshUser()
+            },
+        })
+
+        return removeInterceptor
+    }, [user, clearSession, refreshUser])
 
     /**
      * Authenticate an existing user.
@@ -122,12 +156,8 @@ export function AuthProvider({
     const logout = useCallback(async () => {
         await authService.logout()
 
-        requestId.current++
-
-        setUser(null)
-        setError(null)
-        setLoading(false)
-    }, [])
+        clearSession()
+    }, [clearSession])
 
     /**
      * Clear session errors.
