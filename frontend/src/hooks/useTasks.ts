@@ -1,36 +1,13 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
 
 import { taskService } from '../services/taskService'
+import { getApiErrorMessage } from '../utils/apiError'
 
 import type {
     Task,
-    ApiError,
     UpdateTaskPayload,
     TaskPriority,
 } from '../types/task'
-
-function getErrorMessage(error: unknown): string {
-    if (axios.isAxiosError<ApiError>(error)) {
-        const errors = error.response?.data?.errors
-
-        if (errors) {
-            const firstError = Object.values(errors)
-                .flat()[0]
-
-            if (firstError) return firstError
-        }
-
-        if (!error.response) {
-            return 'Unable to connect to the Laravel server.'
-        }
-
-        return error.response.data?.message
-            || 'Unable to process your request.'
-    }
-
-    return 'An unexpected error occurred.'
-}
 
 export function useTasks() {
     const [tasks, setTasks] = useState<Task[]>([])
@@ -55,7 +32,7 @@ export function useTasks() {
                 }
             } catch (error) {
                 if (!controller.signal.aborted) {
-                    setError(getErrorMessage(error))
+                    setError(getApiErrorMessage(error))
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -98,7 +75,7 @@ export function useTasks() {
 
             return true
         } catch (error) {
-            setError(getErrorMessage(error))
+            setError(getApiErrorMessage(error))
 
             return false
         } finally {
@@ -131,7 +108,7 @@ export function useTasks() {
 
             return true
         } catch (error) {
-            setError(getErrorMessage(error))
+            setError(getApiErrorMessage(error))
 
             return false
         } finally {
@@ -172,7 +149,7 @@ export function useTasks() {
                 )
             )
         } catch (error) {
-            setError(getErrorMessage(error))
+            setError(getApiErrorMessage(error))
         } finally {
             setSaving(false)
         }
