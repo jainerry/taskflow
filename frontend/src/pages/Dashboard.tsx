@@ -17,6 +17,7 @@ function Dashboard() {
         saving,
         error,
         addTask,
+        updateTask,
         toggleTask,
         deleteTask,
         totalTasks,
@@ -107,6 +108,7 @@ function Dashboard() {
                                     tasks={tasks}
                                     onToggle={toggleTask}
                                     onDelete={deleteTask}
+                                    onUpdate={updateTask}
                                 />
                             </fieldset>
 
