@@ -3,19 +3,31 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class UpdateTaskRequest extends FormRequest
 {
+    /**
+     * Determine whether the user can update the task.
+     */
     public function authorize(): bool
     {
+        Gate::authorize(
+            'update',
+            $this->route('task')
+        );
+
         return true;
     }
 
+    /**
+     * Get the validation rules.
+     */
     public function rules(): array
     {
         return [
             'user_id' => ['missing'],
-            
+
             'title' => [
                 'sometimes',
                 'required',

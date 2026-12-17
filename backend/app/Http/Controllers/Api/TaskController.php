@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
@@ -20,6 +21,8 @@ class TaskController extends Controller
     public function index(
         Request $request
     ): AnonymousResourceCollection {
+        Gate::authorize('viewAny', Task::class);
+
         $tasks = $request->user()
             ->tasks()
             ->orderByDesc('id')
@@ -54,13 +57,11 @@ class TaskController extends Controller
     }
 
     /**
-     * Retrieve a task belonging to the authenticated user.
+     * Retrieve an individual task.
      */
-    public function show(
-        Request $request,
-        Task $task
-    ): TaskResource {
-        $this->ensureOwner($request, $task);
+    public function show(Task $task): TaskResource
+    {
+        Gate::authorize('view', $task);
 
         return new TaskResource($task);
     }
@@ -72,8 +73,6 @@ class TaskController extends Controller
         UpdateTaskRequest $request,
         Task $task
     ): TaskResource {
-        $this->ensureOwner($request, $task);
-
         $data = $request->validated();
 
         if (array_key_exists('completed', $data)) {
@@ -94,27 +93,12 @@ class TaskController extends Controller
     /**
      * Delete an existing task.
      */
-    public function destroy(
-        Request $request,
-        Task $task
-    ): Response {
-        $this->ensureOwner($request, $task);
+    public function destroy(Task $task): Response
+    {
+        Gate::authorize('delete', $task);
 
         $task->delete();
 
         return response()->noContent();
-    }
-
-    /**
-     * Verify that the authenticated user owns the task.
-     */
-    private function ensureOwner(
-        Request $request,
-        Task $task
-    ): void {
-        abort_unless(
-            (int) $task->user_id === (int) $request->user()->id,
-            404
-        );
     }
 }
