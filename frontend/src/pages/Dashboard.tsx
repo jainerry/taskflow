@@ -3,7 +3,7 @@ import {
     LoaderCircle,
     AlertCircle,
     SearchX,
-    RefreshCw,
+    ClipboardList,
     X,
 } from 'lucide-react'
 
@@ -11,6 +11,11 @@ import TaskForm from '../components/TaskForm'
 import TaskList from '../components/TaskList'
 import TaskStats from '../components/TaskStats'
 import TaskFilters from '../components/TaskFilters'
+
+import DashboardSkeleton from '../components/skeletons/DashboardSkeleton'
+
+import EmptyState from '../components/ui/EmptyState'
+import ErrorState from '../components/ui/ErrorState'
 
 import { useTasks } from '../hooks/useTasks'
 import { useTaskFilters } from '../hooks/useTaskFilters'
@@ -44,26 +49,40 @@ function Dashboard() {
     } = useTaskFilters(tasks)
 
     return (
-        <main className="min-h-screen bg-slate-100 p-6">
+        <main className="
+            min-h-screen bg-slate-100
+            px-4 py-6 sm:p-6
+        ">
             <div className="mx-auto max-w-4xl">
 
-                <div className="mb-8 flex items-center gap-3">
+                {/* Dashboard heading */}
+                <div className="
+                    mb-8 flex items-center gap-3
+                ">
                     <ListTodo
                         size={36}
+                        aria-hidden="true"
                         className="text-indigo-600"
                     />
 
                     <div>
-                        <h1 className="text-3xl font-bold text-slate-900">
+                        <h1 className="
+                            text-3xl font-bold
+                            text-slate-900
+                        ">
                             TaskFlow
                         </h1>
 
-                        <p className="text-slate-500">
+                        <p className="
+                            text-sm text-slate-500
+                            sm:text-base
+                        ">
                             Organize your tasks and stay productive.
                         </p>
                     </div>
                 </div>
 
+                {/* Task operation error */}
                 {error && (
                     <div
                         role="alert"
@@ -75,6 +94,7 @@ function Dashboard() {
                     >
                         <AlertCircle
                             size={20}
+                            aria-hidden="true"
                             className="shrink-0"
                         />
 
@@ -96,151 +116,93 @@ function Dashboard() {
                     </div>
                 )}
 
+                {/* Dashboard loading state */}
                 {loading ? (
-    <div
-        role="status"
-        className="
-            flex items-center justify-center
-            gap-3 py-16 text-indigo-600
-        "
-    >
-        <LoaderCircle
-            size={24}
-            className="animate-spin"
-        />
-
-        Loading tasks...
-    </div>
+                    <DashboardSkeleton />
                 ) : loadError ? (
-                    <div
-                        role="alert"
-                        className="
-                            flex flex-col items-center
-                            justify-center gap-4 rounded-xl
-                            border border-slate-200
-                            bg-white px-6 py-16
-                            text-center shadow-sm
-                        "
-                    >
-                        <div className="
-                            flex h-16 w-16 items-center
-                            justify-center rounded-full
-                            bg-red-50
-                        ">
-                            <AlertCircle
-                                size={32}
-                                className="text-red-500"
-                            />
-                        </div>
-
-                        <div>
-                            <h2 className="
-                                text-lg font-semibold
-                                text-slate-800
-                            ">
-                                Unable to load tasks
-                            </h2>
-
-                            <p className="
-                                mt-2 text-sm text-slate-500
-                            ">
-                                {loadError}
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={retryTasks}
-                            className="
-                                flex items-center gap-2
-                                rounded-lg bg-indigo-600
-                                px-5 py-3 text-sm
-                                font-medium text-white
-                                transition hover:bg-indigo-700
-                            "
-                        >
-                            <RefreshCw size={16} />
-
-                            Try Again
-                        </button>
-                    </div>
+                    <ErrorState
+                        title="Unable to load tasks"
+                        message={loadError}
+                        onRetry={retryTasks}
+                    />
                 ) : (
                     <>
+                        {/* Task statistics */}
                         <TaskStats
                             total={totalTasks}
                             pending={pendingTasks}
                             completed={completedTasks}
                         />
 
-                        <div className="rounded-xl bg-white p-6 shadow-sm">
-
+                        <div className="
+                            rounded-xl bg-white
+                            p-4 shadow-sm sm:p-6
+                        ">
+                            {/* Create task */}
                             <TaskForm
                                 onAddTask={addTask}
                                 saving={saving}
                             />
 
-                            <div className="my-6 border-t border-slate-200" />
+                            <div className="
+                                my-6 border-t
+                                border-slate-200
+                            " />
 
-                            <TaskFilters
-                                filters={filters}
-                                onChange={updateFilter}
-                                onReset={resetFilters}
-                                hasActiveFilters={hasActiveFilters}
-                                filteredCount={filteredCount}
-                                totalCount={totalCount}
-                            />
+                            {/* Search and filters */}
+                            {(tasks.length > 0 ||
+                                hasActiveFilters) && (
+                                <TaskFilters
+                                    filters={filters}
+                                    onChange={updateFilter}
+                                    onReset={resetFilters}
+                                    hasActiveFilters={hasActiveFilters}
+                                    filteredCount={filteredCount}
+                                    totalCount={totalCount}
+                                />
+                            )}
 
+                            {/* Saving indicator */}
                             {saving && (
                                 <p
                                     role="status"
-                                    className="mb-4 flex items-center gap-2 text-sm text-indigo-600"
+                                    className="
+                                        mb-4 flex items-center
+                                        gap-2 text-sm
+                                        text-indigo-600
+                                    "
                                 >
                                     <LoaderCircle
                                         size={16}
-                                        className="animate-spin"
+                                        aria-hidden="true"
+                                        className="
+                                            motion-safe:animate-spin
+                                        "
                                     />
 
                                     Saving changes...
                                 </p>
                             )}
 
-                            <fieldset disabled={saving}>
-                                {filteredTasks.length === 0 &&
-                                tasks.length > 0 ? (
-                                    <div className="
-                                        flex flex-col items-center
-                                        justify-center gap-3
-                                        py-12 text-center
-                                    ">
-                                        <SearchX
-                                            size={48}
-                                            className="text-slate-300"
-                                        />
-
-                                        <h3 className="
-                                            text-lg font-semibold
-                                            text-slate-700
-                                        ">
-                                            No matching tasks
-                                        </h3>
-
-                                        <p className="text-sm text-slate-500">
-                                            Try another keyword or adjust your filters.
-                                        </p>
-
-                                        <button
-                                            type="button"
-                                            onClick={resetFilters}
-                                            className="
-                                                rounded-lg bg-indigo-600
-                                                px-4 py-2 text-sm
-                                                font-medium text-white
-                                                hover:bg-indigo-700
-                                            "
-                                        >
-                                            Clear filters
-                                        </button>
-                                    </div>
+                            {/* Task list and empty states */}
+                            <fieldset
+                                disabled={saving}
+                                className="min-w-0"
+                            >
+                                {tasks.length === 0 ? (
+                                    <EmptyState
+                                        icon={ClipboardList}
+                                        title="Your task list is empty"
+                                        description="Add your first task using the form above to start organizing your day."
+                                    />
+                                ) : filteredTasks.length === 0 ? (
+                                    <EmptyState
+                                        icon={SearchX}
+                                        title="No matching tasks"
+                                        description="Try another search keyword or adjust your filters."
+                                        actionLabel="Clear filters"
+                                        onAction={resetFilters}
+                                    />
                                 ) : (
                                     <TaskList
                                         tasks={filteredTasks}
@@ -250,7 +212,6 @@ function Dashboard() {
                                     />
                                 )}
                             </fieldset>
-
                         </div>
                     </>
                 )}

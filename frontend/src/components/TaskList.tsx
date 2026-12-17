@@ -21,14 +21,6 @@ function TaskList({
     onDelete,
     onUpdate,
 }: TaskListProps) {
-    if (tasks.length === 0) {
-        return (
-            <p className="py-8 text-center text-slate-400">
-                No tasks yet. Add your first task!
-            </p>
-        )
-    }
-
     return (
         <div className="space-y-3">
             {tasks.map(task => (
