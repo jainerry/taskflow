@@ -4,12 +4,39 @@ namespace Tests\Feature;
 
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class AssignTaskOwnerCommandTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * Reproduce the legacy schema that existed
+     * before mandatory task ownership.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (
+            DB::connection()->getDriverName() !== 'sqlite'
+            || DB::connection()->getDatabaseName() !== ':memory:'
+        ) {
+            throw new \RuntimeException(
+                'Legacy ownership tests require in-memory SQLite.'
+            );
+        }
+
+        Schema::table('tasks', function (Blueprint $table) {
+            $table->unsignedBigInteger('user_id')
+                ->nullable()
+                ->change();
+        });
+    }
 
     public function test_it_rejects_an_invalid_email(): void
     {
