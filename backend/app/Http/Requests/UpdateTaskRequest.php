@@ -14,6 +14,8 @@ class UpdateTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'user_id' => ['missing'],
+            
             'title' => [
                 'sometimes',
                 'required',
