@@ -3,6 +3,8 @@ import {
     LoaderCircle,
     AlertCircle,
     SearchX,
+    RefreshCw,
+    X,
 } from 'lucide-react'
 
 import TaskForm from '../components/TaskForm'
@@ -18,7 +20,10 @@ function Dashboard() {
         tasks,
         loading,
         saving,
+        loadError,
         error,
+        retryTasks,
+        clearError,
         addTask,
         updateTask,
         toggleTask,
@@ -62,30 +67,102 @@ function Dashboard() {
                 {error && (
                     <div
                         role="alert"
-                        className="mb-6 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700"
+                        className="
+                            mb-6 flex items-center gap-3
+                            rounded-xl border border-red-200
+                            bg-red-50 p-4 text-red-700
+                        "
                     >
-                        <AlertCircle size={20} />
+                        <AlertCircle
+                            size={20}
+                            className="shrink-0"
+                        />
 
-                        <span>{error}</span>
+                        <span className="flex-1 text-sm">
+                            {error}
+                        </span>
 
                         <button
                             type="button"
-                            onClick={() => window.location.reload()}
-                            className="ml-auto underline"
+                            onClick={clearError}
+                            aria-label="Dismiss error"
+                            className="
+                                rounded-lg p-1
+                                transition hover:bg-red-100
+                            "
                         >
-                            Reload
+                            <X size={18} />
                         </button>
                     </div>
                 )}
 
                 {loading ? (
-                    <div className="flex items-center justify-center gap-3 py-16 text-indigo-600">
-                        <LoaderCircle
-                            size={24}
-                            className="animate-spin"
-                        />
+    <div
+        role="status"
+        className="
+            flex items-center justify-center
+            gap-3 py-16 text-indigo-600
+        "
+    >
+        <LoaderCircle
+            size={24}
+            className="animate-spin"
+        />
 
-                        Loading tasks...
+        Loading tasks...
+    </div>
+                ) : loadError ? (
+                    <div
+                        role="alert"
+                        className="
+                            flex flex-col items-center
+                            justify-center gap-4 rounded-xl
+                            border border-slate-200
+                            bg-white px-6 py-16
+                            text-center shadow-sm
+                        "
+                    >
+                        <div className="
+                            flex h-16 w-16 items-center
+                            justify-center rounded-full
+                            bg-red-50
+                        ">
+                            <AlertCircle
+                                size={32}
+                                className="text-red-500"
+                            />
+                        </div>
+
+                        <div>
+                            <h2 className="
+                                text-lg font-semibold
+                                text-slate-800
+                            ">
+                                Unable to load tasks
+                            </h2>
+
+                            <p className="
+                                mt-2 text-sm text-slate-500
+                            ">
+                                {loadError}
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={retryTasks}
+                            className="
+                                flex items-center gap-2
+                                rounded-lg bg-indigo-600
+                                px-5 py-3 text-sm
+                                font-medium text-white
+                                transition hover:bg-indigo-700
+                            "
+                        >
+                            <RefreshCw size={16} />
+
+                            Try Again
+                        </button>
                     </div>
                 ) : (
                     <>

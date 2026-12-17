@@ -14,7 +14,7 @@ import Register from '../pages/Register'
 import Dashboard from '../pages/Dashboard'
 
 function AppRoutes() {
-    const { isAuthenticated } = useAuth()
+    const { user, isAuthenticated } = useAuth()
 
     return (
         <Routes>
@@ -50,7 +50,9 @@ function AppRoutes() {
             <Route element={<ProtectedRoute />}>
                 <Route
                     path="/dashboard"
-                    element={<Dashboard />}
+                    element={
+                        <Dashboard key={user?.id} />
+                    }
                 />
             </Route>
 

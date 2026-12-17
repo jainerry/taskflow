@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { taskService } from '../services/taskService'
+
 import { getApiErrorMessage } from '../utils/apiError'
 
 import type {
@@ -16,8 +17,17 @@ export function useTasks() {
 
     const [saving, setSaving] = useState(false)
 
-    const [error, setError] = useState<string | null>(null)
+    const [loadError, setLoadError] =
+        useState<string | null>(null)
 
+    const [error, setError] =
+        useState<string | null>(null)
+
+    const [retryCount, setRetryCount] = useState(0)
+
+    /**
+     * Retrieve tasks for the authenticated user.
+     */
     useEffect(() => {
         const controller = new AbortController()
 
@@ -27,13 +37,15 @@ export function useTasks() {
                     controller.signal
                 )
 
-                if (!controller.signal.aborted) {
-                    setTasks(data)
-                }
+                if (controller.signal.aborted) return
+
+                setTasks(data)
             } catch (error) {
-                if (!controller.signal.aborted) {
-                    setError(getApiErrorMessage(error))
-                }
+                if (controller.signal.aborted) return
+
+                setLoadError(
+                    getApiErrorMessage(error)
+                )
             } finally {
                 if (!controller.signal.aborted) {
                     setLoading(false)
@@ -43,16 +55,46 @@ export function useTasks() {
 
         void fetchTasks()
 
-        return () => controller.abort()
-    }, [])
+        return () => {
+            controller.abort()
+        }
+    }, [retryCount])
 
+    /**
+     * Retry a failed task list request.
+     */
+    const retryTasks = () => {
+        if (loading || saving) return
+
+        setLoadError(null)
+        setError(null)
+        setLoading(true)
+
+        setRetryCount(previous => previous + 1)
+    }
+
+    /**
+     * Dismiss a task operation error.
+     */
+    const clearError = () => {
+        setError(null)
+    }
+
+    /**
+     * Create a new task.
+     */
     const addTask = async (
         title: string,
         priority: TaskPriority = 'medium',
         dueDate: string | null = null,
         description: string | null = null
     ): Promise<boolean> => {
-        if (!title.trim() || saving || loading) {
+        if (
+            !title.trim() ||
+            saving ||
+            loading ||
+            loadError
+        ) {
             return false
         }
 
@@ -83,11 +125,16 @@ export function useTasks() {
         }
     }
 
+    /**
+     * Update an existing task.
+     */
     const updateTask = async (
         id: number,
         payload: UpdateTaskPayload
     ): Promise<boolean> => {
-        if (saving || loading) return false
+        if (saving || loading || loadError) {
+            return false
+        }
 
         try {
             setSaving(true)
@@ -116,6 +163,9 @@ export function useTasks() {
         }
     }
 
+    /**
+     * Toggle task completion.
+     */
     const toggleTask = async (id: number) => {
         const task = tasks.find(
             task => task.id === id
@@ -128,8 +178,11 @@ export function useTasks() {
         })
     }
 
+    /**
+     * Delete an existing task.
+     */
     const deleteTask = async (id: number) => {
-        if (saving) return
+        if (saving || loading || loadError) return
 
         const confirmed = window.confirm(
             'Are you sure you want to delete this task?'
@@ -155,6 +208,9 @@ export function useTasks() {
         }
     }
 
+    /**
+     * Calculate dashboard statistics.
+     */
     const totalTasks = tasks.length
 
     const completedTasks = tasks.filter(
@@ -167,7 +223,10 @@ export function useTasks() {
         tasks,
         loading,
         saving,
+        loadError,
         error,
+        retryTasks,
+        clearError,
         addTask,
         updateTask,
         toggleTask,
