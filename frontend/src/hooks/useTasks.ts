@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 
 import { taskService } from '../services/taskService'
 
-import { getApiErrorMessage } from '../utils/apiError'
+import {
+    getApiErrorMessage,
+    getApiErrorStatus,
+} from '../utils/apiError'
 
 import type {
     Task,
@@ -81,6 +84,36 @@ export function useTasks() {
     }
 
     /**
+     * Handle errors when modifying existing tasks.
+     */
+    const handleTaskError = (
+        error: unknown,
+        taskId: number
+    ): void => {
+        const status = getApiErrorStatus(error)
+
+        if (status === 401) {
+            return
+        }
+
+        if (status === 404) {
+            setTasks(previousTasks =>
+                previousTasks.filter(
+                    task => task.id !== taskId
+                )
+            )
+
+            setError(
+                'This task is no longer available. Your task list has been updated.'
+            )
+
+            return
+        }
+
+        setError(getApiErrorMessage(error))
+    }
+
+    /**
      * Create a new task.
      */
     const addTask = async (
@@ -117,7 +150,9 @@ export function useTasks() {
 
             return true
         } catch (error) {
-            setError(getApiErrorMessage(error))
+            if (getApiErrorStatus(error) !== 401) {
+                setError(getApiErrorMessage(error))
+            }
 
             return false
         } finally {
@@ -155,7 +190,7 @@ export function useTasks() {
 
             return true
         } catch (error) {
-            setError(getApiErrorMessage(error))
+            handleTaskError(error, id)
 
             return false
         } finally {
@@ -202,7 +237,7 @@ export function useTasks() {
                 )
             )
         } catch (error) {
-            setError(getApiErrorMessage(error))
+            handleTaskError(error, id)
         } finally {
             setSaving(false)
         }

@@ -5,6 +5,19 @@ import type {
     ValidationErrors,
 } from '../types/auth'
 
+/**
+ * Retrieve the HTTP status code from an API error.
+ */
+export function getApiErrorStatus(
+    error: unknown
+): number | undefined {
+    if (!axios.isAxiosError(error)) {
+        return undefined
+    }
+
+    return error.response?.status
+}
+
 export function getApiErrorMessage(
     error: unknown
 ): string {
@@ -55,6 +68,16 @@ export function getApiErrorMessage(
 
         case 429:
             return 'Too many requests. Please wait before trying again.'
+
+        case 500:
+            return 'A server error occurred. Please try again later.'
+            
+        case 502:
+        
+        case 503:
+            
+        case 504:
+            return 'The service is temporarily unavailable. Please try again later.'
 
         default:
             return 'Something went wrong. Please try again later.'

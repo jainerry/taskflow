@@ -7,6 +7,8 @@ import {
     ChartNoAxesCombined,
 } from 'lucide-react'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 interface AuthLayoutProps {
     title: string
     subtitle: string
@@ -125,7 +127,7 @@ function AuthLayout({
                 </div>
 
                 <p className="relative text-sm text-indigo-200">
-                    © {new Date().getFullYear()} TaskFlow
+                    © {CURRENT_YEAR} TaskFlow. All rights reserved.
                 </p>
             </aside>
 
